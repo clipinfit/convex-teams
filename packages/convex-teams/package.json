@@ -1,6 +1,6 @@
 {
   "name": "@clipin/convex-teams",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Convex workspaces with membership, ownership, preferences, and invitations.",
   "license": "Apache-2.0",
   "homepage": "https://convex-teams.vercel.app",

@@ -352,6 +352,33 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         },
         Name
       >;
+      listOwnedTeams: FunctionReference<
+        "query",
+        "internal",
+        {
+          paginationOpts: {
+            cursor: string | null;
+            endCursor?: string | null;
+            id?: number;
+            maximumBytesRead?: number;
+            maximumRowsRead?: number;
+            numItems: number;
+          };
+          userId: string;
+        },
+        {
+          continueCursor: string;
+          isDone: boolean;
+          page: Array<{
+            name: string;
+            personal: boolean;
+            slug: string;
+            status: "active" | "pending_payment";
+            teamPublicId: string;
+          }>;
+        },
+        Name
+      >;
       prepareMembershipCount: FunctionReference<
         "mutation",
         "internal",
@@ -364,6 +391,13 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         { targetUserId: string; teamSlug: string; userId: string },
         { ok: boolean },
+        Name
+      >;
+      removeUserMemberships: FunctionReference<
+        "mutation",
+        "internal",
+        { userId: string },
+        { isDone: boolean; removed: number },
         Name
       >;
       setActiveTeam: FunctionReference<

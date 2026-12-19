@@ -12,6 +12,7 @@ See the [typed client source](https://github.com/clipinfit/convex-teams/blob/mai
 | Method | Arguments after `ctx` | Purpose |
 | --- | --- | --- |
 | `listTeams` | `userId, paginationOpts` | Page through accessible teams. |
+| `listOwnedTeams` | `userId, paginationOpts` | Page through owned teams, including personal and pending payment teams. Skip deleted teams. |
 | `getTeamState` | `teamPublicId` | Trusted host lookup of live metadata. Does not grant resource access. |
 | `getTeamBySlug` | `userId, teamSlug` | Read an accessible team. |
 | `getActiveTeam` | `userId` | Resolve the active preference. |
@@ -45,6 +46,14 @@ These methods are for internal migration jobs. They do not authenticate a caller
 | `removeMember(ctx, args)` | Remove a non-owner member. |
 | `leaveTeam(ctx, userId, teamSlug)` | Leave as a non-owner member. |
 | `deleteTeam(ctx, userId, teamPublicId)` | Deny access and schedule bounded cleanup. |
+
+## Account cleanup
+
+Call `listOwnedTeams(ctx, userId, paginationOpts)` before deleting an account. Follow the cursor until `isDone`, even on empty pages. The `personal` flag comes from the team record. A default selection alone does not establish ownership.
+
+Lock new grants and ownership transfers for this account in your app. Transfer or close each owned team, including any personal team. Your app handles billing and content before closing a team.
+
+Call `removeUserMemberships(ctx, userId)` from a trusted backend job. Each call checks for remaining ownership before making changes, clears preferences and removes up to 50 memberships. It returns `{ removed, isDone }`. Schedule another call in a separate mutation until `isDone` is true. Retries are safe. The component never chooses a successor or deletes the login. Keep the account locked throughout cleanup.
 
 ## Invitation methods
 

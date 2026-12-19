@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-12-19
+
+- Add `listOwnedTeams` to page through personal and shared teams independently of other memberships.
+- Add `removeUserMemberships` for trusted account cleanup. It checks ownership before each batch, releases seats and clears preferences. Hosts still control team closure and content.
+- Add an ownership and status index. Deploy the updated component with your backend before using these methods.
+
 ## 1.0.1 - 2026-09-12
 
 - Rewrite the README around component features, setup, and authenticated usage examples.

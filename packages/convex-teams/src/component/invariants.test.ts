@@ -968,3 +968,107 @@ test("personal workspace slug collisions are bounded and failed bootstrap is ato
     value: 1,
   });
 });
+
+test("ownership pages track transfers and include personal teams independently of preferences", async () => {
+  const t = setup();
+  const personal = await t.mutation(api.teams.ensurePersonalTeam, {
+    userId: "owner",
+  });
+  const shared = await t.mutation(api.teams.createTeam, {
+    userId: "owner",
+    teamName: "Shared",
+  });
+  const owned = (userId: string, cursor: string | null = null) =>
+    t.query(api.teams.listOwnedTeams, {
+      userId,
+      paginationOpts: { numItems: 1, cursor },
+    });
+  const first = await owned("owner");
+  expect(first.isDone).toBe(false);
+  expect(first.page).toMatchObject([
+    { teamPublicId: personal.defaultTeamPublicId, personal: true },
+  ]);
+  expect((await owned("owner", first.continueCursor)).page).toMatchObject([
+    { teamPublicId: shared.teamPublicId, personal: false },
+  ]);
+  await t.mutation(api.teams.addMemberInternal, {
+    teamId: await teamId(t, shared.teamId),
+    userId: "next",
+    role: "member",
+  });
+  expect((await owned("next")).page).toEqual([]);
+  await t.mutation(api.teams.transferOwnership, {
+    userId: "owner",
+    teamSlug: shared.teamSlug,
+    targetUserId: "next",
+  });
+  expect((await owned("next")).page[0]?.teamPublicId).toBe(shared.teamPublicId);
+  await t.mutation(api.teams.deleteTeam, {
+    userId: "next",
+    teamPublicId: shared.teamPublicId,
+  });
+  expect((await owned("next")).page).toEqual([]);
+  await expect(
+    t.query(api.teams.listOwnedTeams, {
+      userId: "next",
+      paginationOpts: { cursor: null, numItems: 101 },
+    }),
+  ).rejects.toThrow("Page size");
+});
+
+test("account cleanup checks ownership across pages before each batch and is safe to retry", async () => {
+  const t = setup();
+  const userId = "leaving";
+  await t.run(async (ctx) => {
+    for (let i = 0; i < 105; i++) {
+      const teamId = await ctx.db.insert("teams", {
+        teamName: "Shared",
+        teamPublicId: String(i),
+        teamSlug: `t-${i}`,
+        ownerUserId: "other",
+        status: "active",
+        membershipCount: { kind: "ready", value: 2 },
+        createdAt: i,
+        updatedAt: i,
+      });
+      for (const id of ["other", userId])
+        await ctx.db.insert("teamMemberships", {
+          teamId,
+          userId: id,
+          role: id === "other" ? "owner" : i % 2 ? "member" : "admin",
+          createdAt: i,
+          updatedAt: i,
+        });
+    }
+  });
+  const cleanup = () => t.mutation(api.teams.removeUserMemberships, { userId });
+  const personal = await t.mutation(api.teams.ensurePersonalTeam, { userId });
+  await expect(cleanup()).rejects.toThrow("owned teams");
+  await t.mutation(api.teams.deleteTeam, {
+    userId,
+    teamPublicId: personal.defaultTeamPublicId,
+  });
+  expect(await cleanup()).toEqual({ removed: 50, isDone: false });
+  const shared = await t.mutation(api.teams.createTeam, {
+    userId,
+    teamName: "Late",
+  });
+  const id = await teamId(t, shared.teamId);
+  await t.run((ctx) => ctx.db.patch(id, { status: "pending_payment" }));
+  await expect(cleanup()).rejects.toThrow("owned teams");
+  await t.mutation(api.teams.deleteTeam, {
+    userId,
+    teamPublicId: shared.teamPublicId,
+  });
+  expect(await cleanup()).toEqual({ removed: 50, isDone: false });
+  expect(await cleanup()).toEqual({ removed: 5, isDone: true });
+  expect(await cleanup()).toEqual({ removed: 0, isDone: true });
+  await t.run(async (ctx) => {
+    expect(await ctx.db.query("userTeamPreferences").collect()).toEqual([]);
+    const members = await ctx.db.query("teamMemberships").collect();
+    expect(members).toHaveLength(105);
+    expect(members.every((m) => m.role === "owner")).toBe(true);
+    for (const team of await ctx.db.query("teams").collect())
+      expect(team.membershipCount).toEqual({ kind: "ready", value: 1 });
+  });
+});

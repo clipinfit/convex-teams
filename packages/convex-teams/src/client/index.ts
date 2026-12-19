@@ -39,6 +39,23 @@ export class TeamsClient {
       paginationOpts,
     });
   }
+  /** Live ownership, independent of the selected workspace or membership count. */
+  listOwnedTeams(
+    ctx: QueryCtx,
+    userId: string,
+    paginationOpts: PaginationOptions,
+  ) {
+    return ctx.runQuery(this.component.teams.listOwnedTeams, {
+      userId,
+      paginationOpts,
+    });
+  }
+  /** Trusted account cleanup. Resolve all ownership first. Repeat until isDone. */
+  removeUserMemberships(ctx: MutationCtx, userId: string) {
+    return ctx.runMutation(this.component.teams.removeUserMemberships, {
+      userId,
+    });
+  }
   getTeamBySlug(ctx: QueryCtx, userId: string, teamSlug: string) {
     return ctx.runQuery(this.component.teams.getBySlug, { userId, teamSlug });
   }

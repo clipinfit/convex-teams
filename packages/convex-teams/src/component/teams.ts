@@ -379,6 +379,47 @@ export const listForUser = query({
   },
 });
 
+/** Ownership metadata only. Team selection and role checks are separate. */
+export const listOwnedTeams = query({
+  args: { userId: v.string(), paginationOpts: paginationOptsValidator },
+  returns: v.object({
+    page: v.array(
+      v.object({
+        teamPublicId: v.string(),
+        name: v.string(),
+        slug: v.string(),
+        personal: v.boolean(),
+        status: v.union(v.literal("active"), v.literal("pending_payment")),
+      }),
+    ),
+    isDone: v.boolean(),
+    continueCursor: v.string(),
+  }),
+  handler: async (ctx, { userId, paginationOpts }) => {
+    const { page, isDone, continueCursor } = await paginator(ctx.db, schema)
+      .query("teams")
+      .withIndex("by_ownerUserId", (q) => q.eq("ownerUserId", userId))
+      .paginate(boundedPagination(paginationOpts));
+    return {
+      page: page.flatMap((team) =>
+        team.status === "deleted"
+          ? []
+          : [
+              {
+                teamPublicId: team.teamPublicId,
+                name: team.teamName,
+                slug: team.teamSlug,
+                personal: team.personalOwnerUserId === userId,
+                status: team.status,
+              },
+            ],
+      ),
+      isDone,
+      continueCursor,
+    };
+  },
+});
+
 /**
  * Returns a single team by slug if the user has access, null otherwise.
  */
@@ -1163,6 +1204,45 @@ async function repairPreferences(
 }
 
 const CLEANUP_BATCH_SIZE = 50;
+/** The host locks the account before the first call and drives retries. */
+export const removeUserMemberships = mutation({
+  args: { userId: v.string() },
+  returns: v.object({ removed: v.number(), isDone: v.boolean() }),
+  handler: async (ctx, { userId }) => {
+    for (const status of ["active", "pending_payment"] as const) {
+      const owned = await ctx.db
+        .query("teams")
+        .withIndex("by_ownerUserId_status", (q) =>
+          q.eq("ownerUserId", userId).eq("status", status),
+        )
+        .first();
+      if (owned)
+        throw new Error(
+          "Transfer or close owned teams before removing memberships.",
+        );
+    }
+    // Drain the first page so retries never depend on an obsolete cursor.
+    const rows = await ctx.db
+      .query("teamMemberships")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .take(CLEANUP_BATCH_SIZE + 1);
+    const batch = rows.slice(0, CLEANUP_BATCH_SIZE);
+    for (const membership of batch) {
+      const team = await ctx.db.get(membership.teamId);
+      if (!team || team.status === "deleted") {
+        await ctx.db.delete(membership._id);
+        continue;
+      }
+      if (membership.role === "owner" || team.ownerUserId === userId)
+        throw new Error("Cannot remove an owner membership.");
+      await removeMembership(ctx, team, membership._id);
+    }
+    const preferences = await getUserPreferences(ctx, userId);
+    if (preferences) await ctx.db.delete(preferences._id);
+    return { removed: batch.length, isDone: rows.length === batch.length };
+  },
+});
+
 async function cleanupDeletedTeam(ctx: MutationCtx, teamId: Id<"teams">) {
   const team = await ctx.db.get(teamId);
   if (!team || team.status !== "deleted") return;

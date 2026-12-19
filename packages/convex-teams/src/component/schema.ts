@@ -50,6 +50,7 @@ export default defineSchema({
     .index("by_teamSlug_status", ["teamSlug", "status"])
     .index("by_teamPublicId", ["teamPublicId"])
     .index("by_ownerUserId", ["ownerUserId"])
+    .index("by_ownerUserId_status", ["ownerUserId", "status"])
     .index("by_personalOwnerUserId", ["personalOwnerUserId"])
     .index("by_personalOwnerUserId_status", ["personalOwnerUserId", "status"]),
 
