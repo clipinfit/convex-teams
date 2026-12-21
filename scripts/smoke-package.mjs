@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 const root = resolve(import.meta.dirname, "../packages/convex-teams");
 const directory = mkdtempSync(join(tmpdir(), "convex-teams-packed-"));
 const candidate = process.argv[2] ? resolve(process.argv[2]) : null;
-const convexVersion = process.env.CONVEX_SMOKE_VERSION ?? "1.43.0";
+const convexVersion = process.env.CONVEX_SMOKE_VERSION ?? "1.46.0";
 const registryVersion = process.env.TEAMS_RELEASE_VERSION;
 if (
   registryVersion &&
@@ -48,7 +48,7 @@ try {
           "@types/node": "22.20.1",
           vitest: "4.1.10",
           vite: "8.2.1",
-          "convex-test": "0.0.55",
+          "convex-test": "0.0.76",
           "@edge-runtime/vm": "5.0.0",
         },
         dependencies: {

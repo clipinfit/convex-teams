@@ -22,7 +22,7 @@ Your app provides authentication, invitation delivery, billing, and permissions 
 
 ## Quick start
 
-Install the component in your Convex app. It requires Convex `>=1.43.0 <2.0.0`.
+Install the component in your Convex app. It requires Convex `>=1.46.0 <2.0.0`.
 
 ```sh
 npm install @clipin/convex-teams

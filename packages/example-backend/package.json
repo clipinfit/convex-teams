@@ -9,14 +9,14 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "convex": "1.43.0",
+    "convex": "1.52.0",
     "@clipin/convex-teams": "workspace:*"
   },
   "devDependencies": {
     "typescript": "7.0.2",
     "vitest": "4.1.10",
     "vite": "8.2.1",
-    "convex-test": "0.0.55",
+    "convex-test": "0.0.76",
     "@edge-runtime/vm": "^5.0.0",
     "@types/node": "^22.0.0"
   }
