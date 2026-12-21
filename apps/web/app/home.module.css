@@ -1,0 +1,383 @@
+.site {
+  /* Rotated chair places extend past the room. */
+  overflow-x: clip;
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.6;
+}
+.wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-inline: 48px;
+}
+.site h1,
+.site h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.site h2 {
+  font-size: clamp(34px, 3.8vw, 52px);
+  line-height: 1.06;
+}
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 5;
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--sheet);
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* Hero */
+.floor {
+  background: var(--floor);
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 80px;
+}
+.header nav {
+  display: flex;
+  gap: 28px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.footerLinks a:hover,
+.site .link:hover,
+.header nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(320px, 4fr) 8fr;
+  gap: 56px;
+  align-items: center;
+  padding-block: 20px 56px;
+}
+.hero h1 {
+  font-size: clamp(46px, 5.4vw, 76px);
+  line-height: 0.98;
+}
+.lede {
+  max-width: 34ch;
+  margin-top: 24px;
+  font-size: 19px;
+  line-height: 1.55;
+}
+.start {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-top: 32px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #35101a;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.button:hover {
+  background: var(--owner);
+}
+
+/* Setup */
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px 64px;
+  padding-block: 112px;
+  align-items: start;
+}
+.setup p {
+  max-width: 46ch;
+  margin-top: 20px;
+}
+.setup figure {
+  margin: 28px 0 0;
+  border-radius: 14px;
+}
+.setup > figure {
+  margin: 6px 0 0;
+}
+.link {
+  color: var(--link);
+  font-weight: 600;
+}
+
+/* Cases */
+.cases {
+  padding-block: 0 112px;
+}
+.cases dl {
+  margin-top: 48px;
+}
+.cases dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 8px 64px;
+  padding-block: 26px;
+  border-top: 1px solid var(--line);
+}
+.cases dt {
+  font: 600 22px / 1.3 var(--font-display);
+}
+.cases dd {
+  max-width: 62ch;
+  color: var(--soft);
+}
+.cases code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--ink);
+  font: 500 0.86em var(--font-code);
+  overflow-wrap: anywhere;
+}
+
+/* Roles and split */
+.roles {
+  background: var(--tint);
+  padding-block: 104px;
+}
+.matrix {
+  margin-top: 40px;
+}
+.roles table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.roles th,
+.roles td {
+  padding: 15px 16px 15px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+.roles tbody th {
+  font-weight: 500;
+}
+.roles thead th {
+  width: 19%;
+  font: 700 20px / 1.2 var(--font-display);
+}
+.roles thead th:first-child {
+  width: 43%;
+}
+.roleHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.miniChair {
+  width: 34px;
+  height: 36px;
+  border-radius: 9px;
+  border-top: 8px solid var(--back);
+  background: var(--seat);
+}
+.miniChair[data-role="owner"] {
+  --seat: var(--owner);
+  --back: var(--owner-back);
+}
+.miniChair[data-role="admin"] {
+  --seat: var(--admin);
+  --back: var(--admin-back);
+}
+.miniChair[data-role="member"] {
+  --seat: var(--member);
+  --back: var(--member-back);
+}
+.roles td[data-value="No"] {
+  color: var(--soft);
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px 64px;
+  padding-block: 112px 120px;
+}
+.split > div:last-child {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+.split p {
+  max-width: 40ch;
+  margin-top: 20px;
+}
+.split h3 {
+  margin-bottom: 8px;
+  font: 700 22px / 1.2 var(--font-display);
+}
+.split li {
+  padding-block: 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Footer: the edge of a very large table. */
+.end {
+  position: relative;
+  overflow: hidden;
+  padding-top: 118px;
+  background: var(--floor);
+}
+.edge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2600px;
+  height: 2600px;
+  translate: -50% 0;
+}
+.edge::after {
+  content: "";
+  position: absolute;
+  inset: 104px;
+  border-radius: 50%;
+  background: var(--table);
+}
+.edgeChair {
+  position: absolute;
+  inset: 0;
+  rotate: var(--angle);
+  container-type: inline-size;
+}
+.edgeChair > span {
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  width: 84px;
+  height: 88px;
+  translate: -50% 0;
+  border-radius: 20px;
+  border-top: 18px solid var(--back);
+  background: var(--seat);
+}
+.endInner {
+  position: relative;
+  padding-block: 76px 36px;
+  color: #fff;
+  text-align: center;
+}
+.endInner .start {
+  justify-items: center;
+}
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 28px;
+  margin-top: 88px;
+  font-size: 15px;
+  text-align: left;
+}
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+@media (max-width: 1180px) {
+  .hero {
+    align-items: start;
+  }
+}
+@media (max-width: 980px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .lede {
+    max-width: 46ch;
+  }
+  .setup,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 80px;
+  }
+  .cases {
+    padding-bottom: 80px;
+  }
+  .cases dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .roles {
+    padding-block: 80px;
+  }
+}
+@media (max-width: 600px) {
+  .wrap {
+    padding-inline: 20px;
+  }
+  .header {
+    min-height: 68px;
+  }
+  .header nav {
+    gap: 18px;
+    font-size: 15px;
+  }
+  .hero {
+    padding-block: 16px 36px;
+  }
+  .split > div:last-child {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .roles th,
+  .roles td {
+    padding: 13px 8px 13px 0;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .roles thead th {
+    width: 20%;
+    font-size: 16px;
+  }
+  .roles thead th:first-child {
+    width: 40%;
+  }
+  .roleHead {
+    display: grid;
+    gap: 6px;
+  }
+  .footer {
+    display: grid;
+    justify-content: center;
+    justify-items: center;
+    text-align: center;
+  }
+  .footerLinks {
+    justify-content: center;
+  }
+}
+
+.missing {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  min-height: 100dvh;
+  padding: 24px;
+  background: var(--floor);
+  text-align: center;
+}
+.missing h1 {
+  font-size: clamp(38px, 6vw, 68px);
+  line-height: 1;
+}

@@ -1,36 +1,90 @@
 ---
-title: Install and run teams
-description: Install the component and run the local example.
+title: Install and create a team
+description: Mount the component, expose authenticated functions and create your first team.
 ---
 
-Install the component in your Convex application:
+You need a Convex app that uses Convex `>=1.43.0 <2.0.0` and has authentication set up.
+
+## 1. Install the package
 
 ```sh
 npm install @clipin/convex-teams
 ```
 
-Use Convex `>=1.43.0 <2.0.0`. Mount teams with the configuration below, then run `npx convex dev` in your application to generate its component API.
+## 2. Mount the component
 
-To run the repository example, use Node.js 22 or later and Bun 1.4.0.
+```ts title="convex/convex.config.ts"
+import { defineApp } from "convex/server";
+import teams from "@clipin/convex-teams/convex.config.js";
 
-## 1. Get the source
+const app = defineApp();
+app.use(teams);
+export default app;
+```
+
+Run `npx convex dev` to generate the component API.
+
+## 3. Expose authenticated functions
+
+Create a client and wrap the methods that your app needs:
+
+```ts title="convex/teams.ts"
+import { TeamsClient } from "@clipin/convex-teams";
+import { paginationOptsValidator } from "convex/server";
+import { v } from "convex/values";
+import { components } from "./_generated/api.js";
+import { mutation, query } from "./_generated/server.js";
+
+const teams = new TeamsClient(components.teams);
+
+export const create = mutation({
+  args: { name: v.string() },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not authorized.");
+    return teams.createTeam(ctx, identity.subject, args.name);
+  },
+});
+
+export const list = query({
+  args: { paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not authorized.");
+    return teams.listTeams(ctx, identity.subject, args.paginationOpts);
+  },
+});
+```
+
+<Callout type="warn">
+  Get the user ID from `ctx.auth`. Never accept it as a function argument. Use the same ID for all component calls.
+</Callout>
+
+## 4. Create a team
+
+Call `api.teams.create` with `{ name: "Design studio" }` from your app. The result includes `teamId`, `teamPublicId`, `teamSlug` and `teamName`. The signed-in user becomes the owner.
+
+Call `api.teams.list` with `{ paginationOpts: { numItems: 25, cursor: null } }` to read the teams of that user.
+
+## Next steps
+
+- [Send and accept invitations](/docs/invitations).
+- [Learn what each role can do](/docs/workspaces).
+- [Check the host contract](/docs/host-contract) before you expose more methods.
+
+## Run the repository example
+
+The repository contains a host app with recipient verification and delivery. See the [complete host example](https://github.com/clipinfit/convex-teams/tree/main/packages/example-backend/convex). You need Node.js 22 or later and Bun 1.4.0.
 
 ```sh
 git clone https://github.com/clipinfit/convex-teams.git
 cd convex-teams
 bun install --frozen-lockfile
 bun run build
-```
-
-The component is in `packages/convex-teams`. The host example is in `packages/example-backend`. The website is in `apps/web`.
-
-## 2. Start the example backend
-
-```sh
 bun run dev:example
 ```
 
-The example starts an anonymous local Convex deployment. It does not connect to production data.
+The example starts an anonymous local Convex deployment. It does not connect to production data. The component is in `packages/convex-teams`, the host example is in `packages/example-backend` and this website is in `apps/web`.
 
 From another terminal, check the workspace:
 
@@ -41,7 +95,7 @@ bun run lint
 bun run pack:check
 ```
 
-## 3. Run the concurrency proofs
+### Run the concurrency proofs
 
 ```sh
 cd packages/example-backend
@@ -54,40 +108,17 @@ bunx convex run migrationProof:run
 bunx convex run migrationProof:runLifecycle
 ```
 
-The seat proof must return one successful grant, one rejected grant, and two members. The bootstrap proof must create one personal team. The duplicate grant proof must create one membership for the recipient. The large-limit proof must return two members. The slug proof must return two distinct slugs within the length limit. The import proof checks two synthetic teams. The lifecycle proof completes without error after preference translation, removal fallback, invitation acceptance, ownership transfer, and deletion.
+| Proof | Expected result |
+| --- | --- |
+| `proof:run` | One successful grant, one rejected grant and two members |
+| `proof:concurrentBootstrap` | One personal team |
+| `proof:concurrentDuplicateGrant` | One membership for the recipient |
+| `proof:largeSeatLimit` | Two members |
+| `proof:concurrentSlugs` | Two distinct slugs within the length limit |
+| `migrationProof:run` | Two synthetic teams imported and checked |
+| `migrationProof:runLifecycle` | No error after preference translation, removal fallback, invitation acceptance, ownership transfer and deletion |
 
-## How the example mounts teams
-
-```ts
-import { defineApp } from "convex/server";
-import teams from "@clipin/convex-teams/convex.config.js";
-
-const app = defineApp();
-app.use(teams);
-export default app;
-```
-
-Create a client in your host functions:
-
-```ts
-import { TeamsClient } from "@clipin/convex-teams";
-import { components } from "./_generated/api.js";
-
-export const teams = new TeamsClient(components.teams);
-```
-
-Inside a host mutation, derive the actor from authentication:
-
-```ts
-const identity = await ctx.auth.getUserIdentity();
-if (!identity) throw new Error("Not authorized.");
-
-return teams.createTeam(ctx, identity.subject, "Studio workspace");
-```
-
-See the [complete host example](https://github.com/clipinfit/convex-teams/tree/main/packages/example-backend/convex) for recipient verification and delivery. Read the [host contract](/docs/host-contract) before exposing a client method.
-
-## Run the docs website
+### Run this website
 
 From the repository root:
 

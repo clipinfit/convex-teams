@@ -1,25 +1,27 @@
 ---
-title: Workspaces for Convex
-description: Team identity, membership, ownership, and invitations in a reusable Convex component.
+title: Teams for Convex
+description: Add teams, roles, invitations and seat limits to a Convex app.
 ---
 
-`convex-teams` gives each workspace its own members, roles, and preferences. Public API names use `team` for a workspace.
+`convex-teams` is a Convex component. It stores teams, their members and their invitations in its own tables. Your app calls it through a typed client from authenticated Convex functions.
 
-## Component boundaries
+The API uses `team` for what your product may call a workspace or an organization.
+
+<Cards>
+  <Card title="Install and create a team" description="Mount the component and call it from your functions." href="/docs/getting-started" />
+  <Card title="Workspaces and roles" description="Ownership, personal teams, active team and deletion." href="/docs/workspaces" />
+  <Card title="Invitations and seats" description="Issue, deliver, accept, resend and revoke." href="/docs/invitations" />
+  <Card title="Host responsibilities" description="Identity, access checks, billing and data import." href="/docs/host-contract" />
+  <Card title="Client reference" description="Every TeamsClient method and package export." href="/docs/api" />
+</Cards>
+
+## Who does what
 
 | Part | Responsibility |
 | --- | --- |
-| Teams | Workspace identity, membership, roles, ownership, preferences, invitations, and membership grants |
-| Your app | Authentication, verified email, seat policy, delivery, billing, and content permissions |
+| Component | Team identity, membership, roles, ownership, preferences, invitations and seat checks |
+| Your app | Authentication, verified email, seat policy, invitation delivery, billing and content permissions |
 
-Mount teams once to manage workspaces and invitations.
-
-## Find a guide
-
-- [Run the local example](/docs/getting-started).
-- [Understand workspaces and roles](/docs/workspaces).
-- [Integrate invitations](/docs/invitations).
-- [Check the host contract](/docs/host-contract).
-- [Find a client method](/docs/api).
+Component functions are internal to your backend. A client cannot call them unless you expose them. Read the [host contract](/docs/host-contract) before you do.
 
 The project uses the Apache-2.0 licence. Source and issues are on [GitHub](https://github.com/clipinfit/convex-teams).

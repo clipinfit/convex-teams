@@ -1,18 +1,19 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import { Users } from "lucide-react";
+import { Mark } from "@/components/mark";
+
+export const github = "https://github.com/clipinfit/convex-teams";
+export const npm = "https://www.npmjs.com/package/@clipin/convex-teams";
+
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
       title: (
         <span className="brand">
-          <span className="brand-icon">
-            <Users size={18} />
-          </span>
+          <Mark size={26} />
           convex-teams
         </span>
       ),
     },
-    links: [{ text: "Documentation", url: "/docs", active: "nested-url" }],
-    githubUrl: "https://github.com/clipinfit/convex-teams",
+    githubUrl: github,
   };
 }
