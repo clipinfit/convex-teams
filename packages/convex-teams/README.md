@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/clipinfit/convex-teams/main/apps/web/public/icon.svg" alt="convex-teams logo" width="80" height="80">
+
 # @clipin/convex-teams
 
 [Website](https://convex-teams.vercel.app) · [Documentation](https://convex-teams.vercel.app/docs)
