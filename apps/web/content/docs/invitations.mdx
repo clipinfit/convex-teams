@@ -12,7 +12,13 @@ Invitations use the immutable `teamPublicId` as their scope. The host supplies t
 3. Send the returned token from action memory to your delivery provider.
 4. Record fixed delivery metadata with `recordDeliveryAttempt`.
 
-Never store or log the raw token. Do not include it in scheduled arguments. For scheduled delivery, schedule the recipient and workspace information, then issue the token inside the action.
+Keep raw tokens out of logs, business records, and application scheduled arguments. For scheduled delivery, schedule the recipient and team information, then create the token inside the action.
+
+A trusted email queue is an explicit exception. It may store the invitation URL in the message content for delivery and retries. This includes HTML, text, and template variables. Both `@convex-dev/resend` and `@clipin/convex-emails` store queued content without application-level encryption. Restrict access to that content and configure cleanup. Do not expose full email records through public status queries.
+
+Use `recordDeliveryAttempt` to record `queued` when the queue accepts a message. Queue acceptance does not confirm provider acceptance or inbox delivery. Keep a mapping of invitation ID to email ID without the token. Reconcile delivery status before an explicit resend. Resend rotates the token; cancel the old queued message where possible. Cancellation cannot recall an email already sent.
+
+Token expiry does not delete queued email content. Invitation pruning and email cleanup are separate host responsibilities. If your application prohibits readable tokens in its email queue, use direct delivery or a separately reviewed encrypted transport. That stricter policy changes retry and recovery requirements.
 
 See the [delivery example](https://github.com/clipinfit/convex-teams/blob/main/packages/example-backend/convex/delivery.ts).
 

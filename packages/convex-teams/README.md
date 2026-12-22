@@ -129,7 +129,13 @@ Pass `continueCursor` as the next request's `cursor` until `isDone` is true. Con
 
 Your app sends invitation messages through its delivery provider. Create the invitation through an internal mutation, then send the returned token from a Convex action. See the [delivery example](https://github.com/clipinfit/convex-teams/blob/main/packages/example-backend/convex/delivery.ts).
 
-Keep raw tokens out of logs, app storage, and scheduled arguments. For scheduled delivery, schedule the recipient and team information, then create the token inside the action. Use `recordDeliveryAttempt` to record delivery status.
+Keep raw tokens out of logs, business records, and application scheduled arguments. For scheduled delivery, schedule the recipient and team information, then create the token inside the action.
+
+A trusted email queue is an explicit exception. It may store the invitation URL in the message content for delivery and retries. This includes HTML, text, and template variables. Both `@convex-dev/resend` and `@clipin/convex-emails` store queued content without application-level encryption. Restrict access to that content and configure cleanup. Do not expose full email records through public status queries.
+
+Use `recordDeliveryAttempt` to record `queued` when the queue accepts a message. Queue acceptance does not confirm provider acceptance or inbox delivery. Keep a mapping of invitation ID to email ID without the token. Reconcile delivery status before an explicit resend. Resend rotates the token; cancel the old queued message where possible. Cancellation cannot recall an email already sent.
+
+Token expiry does not delete queued email content. Invitation pruning and email cleanup are separate host responsibilities. If your application prohibits readable tokens in its email queue, use direct delivery or a separately reviewed encrypted transport. That stricter policy changes retry and recovery requirements.
 
 A provider failure leaves the invitation available for explicit resend. If delivery succeeds but status recording fails, confirm the delivery state before sending again. Delivery does not have an exactly-once guarantee.
 
