@@ -1,6 +1,6 @@
 {
   "name": "@clipin/convex-teams",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Convex workspaces with membership, ownership, preferences, and invitations.",
   "license": "Apache-2.0",
   "homepage": "https://convex-teams.vercel.app",
@@ -92,7 +92,7 @@
   ],
   "dependencies": {
     "convex-helpers": "^0.1.132",
-    "convex-invite": "0.1.1"
+    "convex-invite": "0.2.0"
   },
   "author": "Denis Ciccale",
   "engines": {

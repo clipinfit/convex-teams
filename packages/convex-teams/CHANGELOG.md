@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-22
 
-- Security: team and member lists could return other users' data when the host forwarded a crafted client cursor. Require `convex-helpers` 0.1.132 or later, which fixes [GHSA-g5c8-w9fp-h5vm](https://github.com/advisories/GHSA-g5c8-w9fp-h5vm). Upgrade if your app accepts pagination cursors from clients.
+- Security: team, member and pending invitation lists could return other users' data when the host forwarded a crafted client cursor. Require `convex-helpers` 0.1.132 or later, which fixes [GHSA-g5c8-w9fp-h5vm](https://github.com/advisories/GHSA-g5c8-w9fp-h5vm). Upgrade if your app accepts pagination cursors from clients.
+- Update `convex-invite` to 0.2.0, which carries the same fix.
 - Require Convex 1.46.0 or later.
 
 ## 1.1.0 - 2026-12-19

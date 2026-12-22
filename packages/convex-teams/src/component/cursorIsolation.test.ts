@@ -37,3 +37,41 @@ test.each([
     [],
   );
 });
+
+test.each([
+  { cursor: "[]" },
+  { cursor: '["teams"]' },
+  { cursor: null, endCursor: "[]" },
+  { cursor: null, endCursor: '["teams"]' },
+])("pending invitations never leave their team for %j", async (cursors) => {
+  const t = convexTest(schema, modules);
+  registerInvite(t);
+  const invite = async (userId: string) => {
+    const { teamSlug } = await t.mutation(api.teams.createTeam, {
+      userId,
+      teamName: `Team ${userId}`,
+    });
+    const email = `invited-by-${userId}@example.com`;
+    await t.mutation(api.invites.createInvite, {
+      userId,
+      teamSlug,
+      email,
+      role: "member",
+    });
+    return { userId, teamSlug, email };
+  };
+  // Each caller must be isolated, whatever order the random team ids sort in.
+  const teams = [
+    await invite("user-a"),
+    await invite("user-b"),
+    await invite("user-c"),
+  ];
+  for (const { userId, teamSlug, email } of teams) {
+    const pending = await t.query(api.invites.listPending, {
+      userId,
+      teamSlug,
+      paginationOpts: { numItems: 50, ...cursors },
+    });
+    expect(pending.page.filter((item) => item.email !== email)).toEqual([]);
+  }
+});
